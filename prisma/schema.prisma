@@ -1,57 +1,52 @@
-generator client {
-  provider = "prisma-client-js"
-}
-
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
-// There is exactly one Profile in this app (it's a digital business
-// card). `slug` is a fixed, unique handle ("main") that lets the seed
-// script upsert idempotently instead of delete-and-recreate.
+generator client {
+  provider = "prisma-client-js"
+}
+
 model Profile {
-  id          Int          @id @default(autoincrement())
-  slug        String       @unique @default("main")
+  id          String       @id @default(uuid())
   name        String
-  description String
-  githubUrl   String?
-  linkedinUrl String?
+  description String?
   skills      Skill[]
   experience  Experience[]
   projects    Project[]
+  links       Link[]
 }
 
 model Skill {
-  id        Int     @id @default(autoincrement())
+  id        String  @id @default(uuid())
   name      String
-  profileId Int
+  profileId String
   profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
-
-  @@unique([profileId, name])
 }
 
 model Experience {
-  id           Int      @id @default(autoincrement())
+  id           String   @id @default(uuid())
   company      String
   position     String
-  period       String
+  period       String?
   achievements String[]
-  sortOrder    Int      @default(0)
-  profileId    Int
+  profileId    String
   profile      Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
-
-  @@index([profileId, sortOrder])
 }
 
 model Project {
-  id          Int     @id @default(autoincrement())
+  id          String  @id @default(uuid())
   name        String
-  description String
+  description String?
   url         String?
-  sortOrder   Int     @default(0)
-  profileId   Int
+  profileId   String
   profile     Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
 
-  @@index([profileId, sortOrder])
+model Link {
+  id        String  @id @default(uuid())
+  type      String
+  url       String
+  profileId String
+  profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
 }
