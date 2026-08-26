@@ -13,7 +13,7 @@ async function main() {
       links: {
         create: [
           { type: 'GitHub', url: 'https://github.com/mifdja83' },
-          { type: 'Telegram', url: 'https://t.me/your_telegram' },
+          { type: 'Telegram', url: 'https://t.me/Mihaalych' },
         ],
       },
       skills: {
@@ -59,6 +59,11 @@ async function main() {
             name: 'Digital Business Card API',
             description: 'GraphQL API карточки специалиста на NestJS, Prisma и PostgreSQL в Docker',
             url: 'https://github.com/mifdja83/digital-business-card',
+          },
+          {
+            name: 'Multi-Site Network Automation',
+            description: 'Скрипты автоматизации и мониторинга распределенной сети MikroTik',
+            url: 'https://github.com/mifdja83',
           },
         ],
       },
