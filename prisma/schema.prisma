@@ -1,20 +1,29 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
-generator client {
-  provider = "prisma-client-js"
-}
-
 model Profile {
   id          String       @id @default(uuid())
   name        String
-  description String?
+  description String
+  links       Link[]
   skills      Skill[]
   experience  Experience[]
   projects    Project[]
-  links       Link[]
+}
+
+model Link {
+  id        String  @id @default(uuid())
+  type      String
+  url       String
+  profileId String
+  profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
 }
 
 model Skill {
@@ -28,7 +37,7 @@ model Experience {
   id           String   @id @default(uuid())
   company      String
   position     String
-  period       String?
+  period       String
   achievements String[]
   profileId    String
   profile      Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
@@ -37,16 +46,8 @@ model Experience {
 model Project {
   id          String  @id @default(uuid())
   name        String
-  description String?
-  url         String?
+  description String
+  url         String
   profileId   String
   profile     Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
-}
-
-model Link {
-  id        String  @id @default(uuid())
-  type      String
-  url       String
-  profileId String
-  profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
 }
