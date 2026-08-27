@@ -3,26 +3,29 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 async function main() {
-  await prisma.link.deleteMany();
-  await prisma.skill.deleteMany();
-  await prisma.experience.deleteMany();
-  await prisma.project.deleteMany();
-  await prisma.profile.deleteMany();
+  // Очищаем таблицы в правильном порядке (из-за внешних ключей)
+  await prisma.$executeRawUnsafe(`DELETE FROM "Link";`);
+  await prisma.$executeRawUnsafe(`DELETE FROM "Skill";`);
+  await prisma.$executeRawUnsafe(`DELETE FROM "Experience";`);
+  await prisma.$executeRawUnsafe(`DELETE FROM "Project";`);
+  await prisma.$executeRawUnsafe(`DELETE FROM "Profile";`);
 
-  const profile = await prisma.profile.create({
-    data: {
-      name: 'Михаил Фёдоров',
-      description: 'Инженер сетевой и серверной инфраструктуры / Системный администратор',
-    },
-  });
+  const profileId = '11111111-1111-1111-1111-111111111111';
 
-  await prisma.link.create({
-    data: { type: 'GitHub', url: 'https://github.com/mifdja83', profileId: profile.id }
-  });
-  await prisma.link.create({
-    data: { type: 'Telegram', url: 'https://t.me/your_telegram', profileId: profile.id }
-  });
+  // Создаем профиль
+  await prisma.$executeRawUnsafe(`
+    INSERT INTO "Profile" (id, name, description)
+    VALUES ('${profileId}', 'Михаил Фёдоров', 'Инженер сетевой и серверной инфраструктуры / Системный администратор');
+  `);
 
+  // Ссылки
+  await prisma.$executeRawUnsafe(`
+    INSERT INTO "Link" (id, type, url, "profileId") VALUES
+    (gen_random_uuid(), 'GitHub', 'https://github.com/mifdja83', '${profileId}'),
+    (gen_random_uuid(), 'Telegram', 'https://t.me/your_telegram', '${profileId}');
+  `);
+
+  // Навыки
   const skills = [
     'MikroTik / RouterOS / CAPsMAN',
     'Cisco / VLAN / Routing / Switching',
@@ -35,59 +38,40 @@ async function main() {
   ];
 
   for (const skill of skills) {
-    await prisma.skill.create({
-      data: { name: skill, profileId: profile.id }
-    });
+    await prisma.$executeRawUnsafe(`
+      INSERT INTO "Skill" (id, name, "profileId") VALUES (gen_random_uuid(), '${skill.replace(/'/g, "''")}', '${profileId}');
+    `);
   }
 
-  await prisma.experience.create({
-    data: {
-      company: 'МЕРТА',
-      position: 'Инфраструктурный инженер',
-      period: '2023 — Настоящее время',
-      achievements: [
-        'Аудит и централизованное управление инфраструктурой 7+ объектов',
-        'Миграция и реструктуризация сетевого адресного пространства',
-        'Развертывание отказоустойчивых VPN-туннелей (IPsec/L2TP) между филиалами',
-        'Внедрение систем видеонаблюдения (CCTV), СКУД и мониторинга Zabbix',
-      ],
-      profileId: profile.id,
-    },
-  });
+  // Опыт работы 1
+  await prisma.$executeRawUnsafe(`
+    INSERT INTO "Experience" (id, company, position, period, achievements, "profileId") VALUES
+    (gen_random_uuid(), 'МЕРТА', 'Инфраструктурный инженер', '2023 — Настоящее время', ARRAY[
+      'Аудит и централизованное управление инфраструктурой 7+ объектов',
+      'Миграция и реструктуризация сетевого адресного пространства',
+      'Развертывание отказоустойчивых VPN-туннелей (IPsec/L2TP) между филиалами',
+      'Внедрение систем видеонаблюдения (CCTV), СКУД и мониторинга Zabbix'
+    ], '${profileId}');
+  `);
 
-  await prisma.experience.create({
-    data: {
-      company: 'Корпоративный сектор',
-      position: 'Системный администратор',
-      period: '2020 — 2023',
-      achievements: [
-        'Администрирование виртуальной среды VMware ESXi и бэкапов Veeam',
-        'Настройка и поддержка серверов 1С:Предприятие и MS SQL Server',
-        'Автоматизация рутинных задач с помощью PowerShell и Bash',
-      ],
-      profileId: profile.id,
-    },
-  });
+  // Опыт работы 2
+  await prisma.$executeRawUnsafe(`
+    INSERT INTO "Experience" (id, company, position, period, achievements, "profileId") VALUES
+    (gen_random_uuid(), 'Корпоративный сектор', 'Системный администратор', '2020 — 2023', ARRAY[
+      'Администрирование виртуальной среды VMware ESXi и бэкапов Veeam',
+      'Настройка и поддержка серверов 1С:Предприятие и MS SQL Server',
+      'Автоматизация рутинных задач с помощью PowerShell и Bash'
+    ], '${profileId}');
+  `);
 
-  await prisma.project.create({
-    data: {
-      name: 'Digital Business Card API',
-      description: 'GraphQL API карточки специалиста на NestJS, Prisma и PostgreSQL в Docker',
-      url: 'https://github.com/mifdja83/digital-business-card',
-      profileId: profile.id,
-    },
-  });
+  // Проекты
+  await prisma.$executeRawUnsafe(`
+    INSERT INTO "Project" (id, name, description, url, "profileId") VALUES
+    (gen_random_uuid(), 'Digital Business Card API', 'GraphQL API карточки специалиста на NestJS, Prisma и PostgreSQL в Docker', 'https://github.com/mifdja83/digital-business-card', '${profileId}'),
+    (gen_random_uuid(), 'Multi-Site Network Automation', 'Скрипты автоматизации и мониторинга распределенной сети MikroTik', 'https://github.com/mifdja83', '${profileId}');
+  `);
 
-  await prisma.project.create({
-    data: {
-      name: 'Multi-Site Network Automation',
-      description: 'Скрипты автоматизации и мониторинга распределенной сети MikroTik',
-      url: 'https://github.com/mifdja83',
-      profileId: profile.id,
-    },
-  });
-
-  console.log('Database seeded successfully.');
+  console.log('Database seeded successfully via raw SQL.');
 }
 
 main()
