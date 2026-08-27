@@ -3,6 +3,10 @@ import { PrismaClient } from '@prisma/client';
 const prisma = new PrismaClient();
 
 async function main() {
+  await prisma.link.deleteMany();
+  await prisma.skill.deleteMany();
+  await prisma.experience.deleteMany();
+  await prisma.project.deleteMany();
   await prisma.profile.deleteMany();
 
   const profile = await prisma.profile.create({
@@ -12,25 +16,29 @@ async function main() {
     },
   });
 
-  await prisma.link.createMany({
-    data: [
-      { type: 'GitHub', url: 'https://github.com/mifdja83', profileId: profile.id },
-      { type: 'Telegram', url: 'https://t.me/your_telegram', profileId: profile.id },
-    ],
+  await prisma.link.create({
+    data: { type: 'GitHub', url: 'https://github.com/mifdja83', profileId: profile.id }
+  });
+  await prisma.link.create({
+    data: { type: 'Telegram', url: 'https://t.me/your_telegram', profileId: profile.id }
   });
 
-  await prisma.skill.createMany({
-    data: [
-      { name: 'MikroTik / RouterOS / CAPsMAN', profileId: profile.id },
-      { name: 'Cisco / VLAN / Routing / Switching', profileId: profile.id },
-      { name: 'VMware ESXi / Proxmox VE', profileId: profile.id },
-      { name: 'Linux (Debian / Astra) / Windows Server', profileId: profile.id },
-      { name: 'VPN (IPsec / L2TP / WireGuard)', profileId: profile.id },
-      { name: 'Zabbix / Infrastructure Monitoring', profileId: profile.id },
-      { name: 'Docker / Docker Compose', profileId: profile.id },
-      { name: '1C / MS SQL / PostgreSQL', profileId: profile.id },
-    ],
-  });
+  const skills = [
+    'MikroTik / RouterOS / CAPsMAN',
+    'Cisco / VLAN / Routing / Switching',
+    'VMware ESXi / Proxmox VE',
+    'Linux (Debian / Astra) / Windows Server',
+    'VPN (IPsec / L2TP / WireGuard)',
+    'Zabbix / Infrastructure Monitoring',
+    'Docker / Docker Compose',
+    '1C / MS SQL / PostgreSQL',
+  ];
+
+  for (const skill of skills) {
+    await prisma.skill.create({
+      data: { name: skill, profileId: profile.id }
+    });
+  }
 
   await prisma.experience.create({
     data: {
@@ -61,21 +69,22 @@ async function main() {
     },
   });
 
-  await prisma.project.createMany({
-    data: [
-      {
-        name: 'Digital Business Card API',
-        description: 'GraphQL API карточки специалиста на NestJS, Prisma и PostgreSQL в Docker',
-        url: 'https://github.com/mifdja83/digital-business-card',
-        profileId: profile.id,
-      },
-      {
-        name: 'Multi-Site Network Automation',
-        description: 'Скрипты автоматизации и мониторинга распределенной сети MikroTik',
-        url: 'https://github.com/mifdja83',
-        profileId: profile.id,
-      },
-    ],
+  await prisma.project.create({
+    data: {
+      name: 'Digital Business Card API',
+      description: 'GraphQL API карточки специалиста на NestJS, Prisma и PostgreSQL в Docker',
+      url: 'https://github.com/mifdja83/digital-business-card',
+      profileId: profile.id,
+    },
+  });
+
+  await prisma.project.create({
+    data: {
+      name: 'Multi-Site Network Automation',
+      description: 'Скрипты автоматизации и мониторинга распределенной сети MikroTik',
+      url: 'https://github.com/mifdja83',
+      profileId: profile.id,
+    },
   });
 
   console.log('Database seeded successfully.');
